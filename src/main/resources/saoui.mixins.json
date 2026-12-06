@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.saoui.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ServerPlayerEntityMixin",
+    "LivingEntityMixin",
+    "RandomChanceLootConditionMixin",
+    "RandomChanceWithLootingLootConditionMixin"
+  ],
+  "client": [
+    "InGameHudMixin",
+    "BossBarHudMixin",
+    "BossBarHudAccessor",
+    "EntityRenderDispatcherMixin",
+    "GameMenuScreenAccessor",
+    "MinecraftClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
