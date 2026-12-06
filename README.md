@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="cover-icon.png" alt="SAO UI Icon" width="160" />
-</p>
-
 <h1 align="center">SAO UI</h1>
 
 <p align="center">
