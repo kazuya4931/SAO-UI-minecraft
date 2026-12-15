@@ -15,7 +15,11 @@
     "BossBarHudAccessor",
     "EntityRenderDispatcherMixin",
     "GameMenuScreenAccessor",
-    "MinecraftClientMixin"
+    "HeldItemFeatureRendererMixin",
+    "HeldItemRendererMixin",
+    "KeyBindingMixin",
+    "MinecraftClientMixin",
+    "ParticleManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

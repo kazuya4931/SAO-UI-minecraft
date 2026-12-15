@@ -11,7 +11,8 @@ public record SaoConfigUpdatePayload(
         boolean enableMobScaling,
         boolean enableLootScaling,
         boolean enablePkCursor,
-        boolean enableLastAttackBonus
+        boolean enableLastAttackBonus,
+        boolean enableSwordSkill
 ) {
     public static final Identifier ID = new Identifier("saoui", "config_update_c2s");
 
@@ -23,6 +24,7 @@ public record SaoConfigUpdatePayload(
         buf.writeBoolean(enableLootScaling);
         buf.writeBoolean(enablePkCursor);
         buf.writeBoolean(enableLastAttackBonus);
+        buf.writeBoolean(enableSwordSkill);
         return buf;
     }
 
@@ -33,7 +35,8 @@ public record SaoConfigUpdatePayload(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean(),
-                buf.readBoolean()
+                buf.readBoolean(),
+                !buf.isReadable() || buf.readBoolean()
         );
     }
 }

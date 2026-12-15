@@ -88,8 +88,9 @@ public class SaoSettingsScreen extends Screen {
     }
 
     private void applyServerConfigChange(boolean levelSys, boolean deathPenalty, boolean mobScaling,
-                                         boolean lootScaling, boolean pkCursor, boolean lastAttack) {
-        SaoLevelClient.applyServerConfigChange(client, levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack);
+                                         boolean lootScaling, boolean pkCursor, boolean lastAttack,
+                                         boolean swordSkill) {
+        SaoLevelClient.applyServerConfigChange(client, levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, swordSkill);
     }
 
     @Override
@@ -105,7 +106,8 @@ public class SaoSettingsScreen extends Screen {
                 pureUi -> {
                     boolean rpg = !pureUi;
                     applyServerConfigChange(rpg, rpg, rpg, rpg,
-                            SaoLevelClient.isPkCursorEnabled(), SaoLevelClient.isLastAttackBonusEnabled());
+                            SaoLevelClient.isPkCursorEnabled(), SaoLevelClient.isLastAttackBonusEnabled(),
+                            SaoLevelClient.isSwordSkillEnabled());
                 },
                 Scope.SERVER_ADMIN
         ));
@@ -117,7 +119,8 @@ public class SaoSettingsScreen extends Screen {
                         SaoLevelClient.isMobScalingSettingEnabled(),
                         SaoLevelClient.isLootScalingEnabled(),
                         SaoLevelClient.isPkCursorEnabled(),
-                        SaoLevelClient.isLastAttackBonusEnabled()),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
+                        SaoLevelClient.isSwordSkillEnabled()),
                 Scope.SERVER_ADMIN
         ));
         entries.add(new ToggleEntry(
@@ -129,7 +132,8 @@ public class SaoSettingsScreen extends Screen {
                         SaoLevelClient.isMobScalingSettingEnabled(),
                         SaoLevelClient.isLootScalingEnabled(),
                         SaoLevelClient.isPkCursorEnabled(),
-                        SaoLevelClient.isLastAttackBonusEnabled()),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
+                        SaoLevelClient.isSwordSkillEnabled()),
                 Scope.SERVER_ADMIN
         ));
         entries.add(new ToggleEntry(
@@ -141,7 +145,8 @@ public class SaoSettingsScreen extends Screen {
                         v,
                         SaoLevelClient.isLootScalingEnabled(),
                         SaoLevelClient.isPkCursorEnabled(),
-                        SaoLevelClient.isLastAttackBonusEnabled()),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
+                        SaoLevelClient.isSwordSkillEnabled()),
                 Scope.SERVER_ADMIN
         ));
         entries.add(new ToggleEntry(
@@ -153,7 +158,8 @@ public class SaoSettingsScreen extends Screen {
                         SaoLevelClient.isMobScalingSettingEnabled(),
                         v,
                         SaoLevelClient.isPkCursorEnabled(),
-                        SaoLevelClient.isLastAttackBonusEnabled()),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
+                        SaoLevelClient.isSwordSkillEnabled()),
                 Scope.SERVER_ADMIN
         ));
         entries.add(new ToggleEntry(
@@ -177,7 +183,8 @@ public class SaoSettingsScreen extends Screen {
                         SaoLevelClient.isMobScalingSettingEnabled(),
                         SaoLevelClient.isLootScalingEnabled(),
                         v,
-                        SaoLevelClient.isLastAttackBonusEnabled()),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
+                        SaoLevelClient.isSwordSkillEnabled()),
                 Scope.SERVER_ADMIN
         ));
         entries.add(new ToggleEntry(
@@ -189,6 +196,20 @@ public class SaoSettingsScreen extends Screen {
                         SaoLevelClient.isMobScalingSettingEnabled(),
                         SaoLevelClient.isLootScalingEnabled(),
                         SaoLevelClient.isPkCursorEnabled(),
+                        v,
+                        SaoLevelClient.isSwordSkillEnabled()),
+                Scope.SERVER_ADMIN
+        ));
+        entries.add(new ToggleEntry(
+                Text.translatable("saoui.settings.sword_skill"),
+                SaoLevelClient::isSwordSkillEnabled,
+                v -> applyServerConfigChange(
+                        SaoLevelClient.isLevelSystemEnabled(),
+                        SaoLevelClient.isDeathLevelPenaltyEnabled(),
+                        SaoLevelClient.isMobScalingSettingEnabled(),
+                        SaoLevelClient.isLootScalingEnabled(),
+                        SaoLevelClient.isPkCursorEnabled(),
+                        SaoLevelClient.isLastAttackBonusEnabled(),
                         v),
                 Scope.SERVER_ADMIN
         ));
@@ -521,7 +542,8 @@ public class SaoSettingsScreen extends Screen {
                         fresh.enableMobScaling,
                         fresh.enableLootScaling,
                         fresh.enablePkCursor,
-                        fresh.enableLastAttackBonus
+                        fresh.enableLastAttackBonus,
+                        fresh.enableSwordSkill
                 );
             }
             if (SaoPartyClient.canEditPartySettings()) {

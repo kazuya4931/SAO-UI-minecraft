@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.saoui.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "saoui.refmap.json",
+  "mixins": [
+    "ServerPlayerEntityMixin",
+    "LivingEntityMixin",
+    "RandomChanceLootConditionMixin",
+    "RandomChanceWithLootingLootConditionMixin"
+  ],
+  "client": [
+    "BossBarHudAccessor",
+    "EntityRenderDispatcherMixin",
+    "GameMenuScreenAccessor",
+    "HeldItemFeatureRendererMixin",
+    "HeldItemRendererMixin",
+    "MinecraftClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

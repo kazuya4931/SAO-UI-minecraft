@@ -3,7 +3,7 @@
   "id": "saoui",
   "version": "${version}",
   "name": "SAO UI",
-  "description": "Sword Art Online style HUD: slanted player HP bar, mob cursors & HP bars, multi-segment boss bars, polygon shatter death effect and SAO-style menu.",
+  "description": "Sword Art Online style HUD: slanted player HP bar, mob cursors & HP bars, multi-segment boss bars, polygon shatter death effect, 3D multiplayer menu hologram, and optional RPG/party systems.",
   "authors": ["SAO UI"],
   "license": "MIT",
   "icon": "assets/saoui/icon.png",

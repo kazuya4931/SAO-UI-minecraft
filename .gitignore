@@ -1,0 +1,27 @@
+# Gradle & build outputs
+.gradle/
+build/
+out/
+.tools/
+
+# Minecraft runtime / Loom
+run/
+logs/
+crash-reports/
+*.log
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

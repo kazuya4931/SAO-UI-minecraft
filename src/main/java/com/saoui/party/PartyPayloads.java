@@ -59,8 +59,8 @@ public final class PartyPayloads {
             boolean inParty = buf.readBoolean();
             boolean isLeader = buf.readBoolean();
             UUID leaderUuid = buf.readUuid();
-            int size = buf.readVarInt();
-            List<MemberInfo> list = new ArrayList<>(Math.min(size, 16));
+            int size = Math.max(0, buf.readVarInt());
+            List<MemberInfo> list = new ArrayList<>(Math.min(size, 64));
             for (int i = 0; i < size; i++) {
                 UUID uuid = buf.readUuid();
                 String name = buf.readString();

@@ -1,5 +1,6 @@
 package com.saoui.level;
 
+import com.saoui.combat.SaoSwordSkill;
 import com.saoui.config.SaoConfig;
 import com.saoui.config.SaoConfigSyncPayload;
 import com.saoui.config.SaoConfigUpdatePayload;
@@ -129,6 +130,7 @@ public final class SaoLevelLogic {
         cfg.enableLootScaling = payload.enableLootScaling();
         cfg.enablePkCursor = payload.enablePkCursor();
         cfg.enableLastAttackBonus = payload.enableLastAttackBonus();
+        cfg.enableSwordSkill = payload.enableSwordSkill();
         SaoConfig.save();
         applyConfigToServer(server);
     }
@@ -147,11 +149,15 @@ public final class SaoLevelLogic {
                 cfg.enableLastAttackBonus,
                 cfg.partyFriendlyFireProtection,
                 cfg.partyXpShare,
-                canEdit
+                canEdit,
+                cfg.enableSwordSkill
         ).toBuf());
     }
 
     public static void applyConfigToServer(MinecraftServer server) {
+        if (!SaoConfig.get().enableSwordSkill) {
+            SaoSwordSkill.clearAllAndBroadcast(server);
+        }
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             SaoLevelHolder holder = (SaoLevelHolder) p;
             applyPlayerStats(p, holder.saoui$getLevel());

@@ -41,6 +41,7 @@ public final class SaoConfig {
     public boolean partyXpShare = true;
     public double partyXpShareRange = 48.0;
     public boolean enableLastAttackBonus = true;
+    public boolean enableSwordSkill = true;
 
     // ---- Client / Visual settings ----
     public boolean showMobBars = true;

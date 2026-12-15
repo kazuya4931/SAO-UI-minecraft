@@ -1,5 +1,6 @@
 package com.saoui.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.saoui.config.SaoConfig;
 import com.saoui.level.SaoLevelClient;
 import com.saoui.party.PartyPayloads.MemberInfo;
@@ -15,6 +16,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
@@ -30,6 +32,7 @@ import java.util.Map;
 public final class PlayerHud {
     private PlayerHud() {}
 
+    private static final Identifier VANILLA_ICONS = new Identifier("textures/gui/icons.png");
     private static final Map<StatusEffect, Long> EFFECT_SEEN = new HashMap<>();
 
     public static void render(DrawContext ctx, float tickDelta) {
@@ -75,10 +78,10 @@ public final class PlayerHud {
         SaoDraw.quadC(ctx, px, oy, px, oy + H, px + W, oy + H, px + W, oy,
                 frostLeft, frostLeft, frostFade, frostFade);
 
-        // Player name (clean crisp white, vertically centered slightly above EXP bar)
+        // Player name (clean crisp white, aligned with the stepped HP bar to leave room for vanilla armor icons below)
         Text name = p.getName();
-        int nw = Math.max(32, SaoDraw.font().getWidth(name));
-        SaoDraw.text(ctx, name, px + 7f, oy + 9.5f, 0xFFF8F8F8, true);
+        int nw = Math.max(50, SaoDraw.font().getWidth(name));
+        SaoDraw.text(ctx, name, px + 7f, oy + 7.5f, 0xFFF8F8F8, true);
 
         // --- Anime stepped HP bar (stepAt ~0.52, thin tail = 50% height, matte-luminous fill) ---
         float bx = px + 7f + nw + 7f;
@@ -88,6 +91,34 @@ public final class PlayerHud {
         float thinH = 5.5f;
         float barY = oy + 6f;
         SaoBar.stepped(ctx, bx, barY, bw, barH, thinH, 0.52f, 4.5f, st.display, st.lag, frac, 0xFFE0E6EA, 1f);
+
+        // --- Vanilla armor icons (between player name and SAO EXP bar) ---
+        int armor = p.getArmor();
+        if (armor > 0) {
+            float armorX = px + 7f;
+            float availW = Math.max(36f, (bx - armorX) - 4f);
+            float armorScale = Math.min(0.72f, availW / 81f);
+            float armorH = 9f * armorScale;
+            float armorY = oy + 15.5f + (11.4f - armorH) / 2f;
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+            ctx.getMatrices().push();
+            ctx.getMatrices().translate(armorX, armorY, 0f);
+            ctx.getMatrices().scale(armorScale, armorScale, 1f);
+            for (int i = 0; i < 10; i++) {
+                int u;
+                if (i * 2 + 1 < armor) {
+                    u = 34; // full armor icon
+                } else if (i * 2 + 1 == armor) {
+                    u = 25; // half armor icon
+                } else {
+                    u = 16; // empty armor icon
+                }
+                ctx.drawTexture(VANILLA_ICONS, i * 8, 0, u, 9, 9, 9);
+            }
+            ctx.getMatrices().pop();
+        }
 
         // Absorption shown as crisp golden hairline along the top edge
         float abs = p.getAbsorptionAmount();
@@ -209,7 +240,18 @@ public final class PlayerHud {
             float ty = subY;
             float tH = 18f;
             float tW = 148f;
-            int shown = Math.min(teammates.size(), 5);
+            float rowStep = tH + 3f;
+            // Fit as many teammates as the left HUD space allows without colliding with the chat area
+            float availableH = Math.max(rowStep, (sh * 0.72f - 6f) / scale - subY);
+            int total = teammates.size();
+            int shown;
+            if (total * rowStep <= availableH) {
+                shown = total;
+            } else {
+                float overflowH = 14f;
+                shown = Math.max(1, (int) Math.floor((availableH - overflowH) / rowStep));
+                shown = Math.min(shown, total - 1);
+            }
             for (int i = 0; i < shown; i++) {
                 MemberInfo m = teammates.get(i);
                 float mMax = Math.max(1f, m.maxHp());
@@ -241,7 +283,19 @@ public final class PlayerHud {
                 SaoBar.slim(ctx, tbx, tbarY, tbw, tbarH, 3.5f, mst.display, mst.lag,
                         SaoBar.fillTop(mFrac), SaoBar.fillBottom(mFrac), 1f);
 
-                ty += tH + 3f;
+                ty += rowStep;
+            }
+            if (total > shown) {
+                int remaining = total - shown;
+                Text moreTxt = Text.translatable("saoui.party.hud_more", remaining);
+                float moreScale = 0.76f;
+                float ovH = 12.5f;
+                float ovW = Math.max(58f, SaoDraw.font().getWidth(moreTxt) * moreScale + 20f);
+                drawFrostedBracket(ctx, ox, ty, bracketW, ovH, 8f, 3.5f, frostLeft);
+                SaoDraw.quadC(ctx, px, ty, px, ty + ovH, px + ovW, ty + ovH, px + ovW, ty,
+                        frostLeft, frostLeft, frostFade, frostFade);
+                SaoDraw.textScaled(ctx, moreTxt, px + 7f, ty + (ovH - 7f * moreScale) / 2f,
+                        moreScale, 0xFFF8F8F8, true);
             }
         }
 

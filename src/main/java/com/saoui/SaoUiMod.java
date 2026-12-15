@@ -1,5 +1,7 @@
 package com.saoui;
 
+import com.saoui.combat.SaoSwordSkill;
+import com.saoui.combat.SwordSkillPayloads;
 import com.saoui.command.SaoAdminCommands;
 import com.saoui.config.SaoConfig;
 import com.saoui.config.SaoConfigSyncPayload;
@@ -62,6 +64,10 @@ public class SaoUiMod implements ModInitializer {
             SaoConfigUpdatePayload payload = SaoConfigUpdatePayload.fromBuf(buf);
             server.execute(() -> SaoLevelLogic.handleServerConfigUpdate(server, player, payload));
         });
+        ServerPlayNetworking.registerGlobalReceiver(SwordSkillPayloads.SwordSkillC2SPayload.ID, (server, player, handler, buf, responseSender) -> {
+            SwordSkillPayloads.SwordSkillC2SPayload payload = SwordSkillPayloads.SwordSkillC2SPayload.fromBuf(buf);
+            server.execute(() -> SaoSwordSkill.handleAction(server, player, payload.action(), payload.colorRgb()));
+        });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             SaoPartyManager.registerCommands(dispatcher);
@@ -75,6 +81,7 @@ public class SaoUiMod implements ModInitializer {
             SaoPartyManager.clearAll();
             SaoCursorLogic.resetServerTracker();
             SaoMenuSyncServer.clearAll();
+            SaoSwordSkill.clearAll();
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -87,6 +94,7 @@ public class SaoUiMod implements ModInitializer {
             SaoCursorLogic.syncAllTo(server, player);
             SaoCursorLogic.broadcastSingle(server, player.getUuid(), holder.saoui$getPkStatus());
             SaoMenuSyncServer.syncAllTo(server, player);
+            SaoSwordSkill.syncAllTo(server, player);
         });
 
         // Re-sync as soon as remote multiplayer clients register their S2C channels (JOIN often fires earlier).
@@ -117,12 +125,16 @@ public class SaoUiMod implements ModInitializer {
                 if (registered.contains(MenuStatePayloads.MenuStateS2CPayload.ID)) {
                     SaoMenuSyncServer.syncAllTo(server, player);
                 }
+                if (registered.contains(SwordSkillPayloads.SwordSkillS2CPayload.ID)) {
+                    SaoSwordSkill.syncAllTo(server, player);
+                }
             }));
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             SaoPartyManager.onPlayerDisconnect(server, handler.player);
             SaoMenuSyncServer.clearPlayerState(server, handler.player);
+            SaoSwordSkill.clearPlayer(server, handler.player);
         });
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
@@ -139,6 +151,8 @@ public class SaoUiMod implements ModInitializer {
             SaoLevelLogic.sync(player);
             SaoCursorLogic.syncAllTo(player.getServer(), player);
             SaoMenuSyncServer.syncAllTo(player.getServer(), player);
+            SaoSwordSkill.clearPlayer(player.getServer(), player);
+            SaoSwordSkill.syncAllTo(player.getServer(), player);
         });
 
         // Party friendly-fire protection (controlled per-party by the party leader)
@@ -183,6 +197,7 @@ public class SaoUiMod implements ModInitializer {
 
             if (!(entity instanceof ServerPlayerEntity victim)) return;
             SaoMenuSyncServer.clearPlayerState(victim.getServer(), victim);
+            SaoSwordSkill.clearPlayer(victim.getServer(), victim);
             if (!SaoConfig.get().enablePkCursor) return;
             ServerPlayerEntity killer = resolveKillerPlayer(victim, damageSource);
             if (killer != null && !killer.getUuid().equals(victim.getUuid())) {
@@ -225,6 +240,7 @@ public class SaoUiMod implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             SaoCursorLogic.tickServer(server);
+            SaoSwordSkill.tickServer(server);
             if (server.getTicks() % 5 == 0) {
                 SaoPartyManager.tick(server);
             }

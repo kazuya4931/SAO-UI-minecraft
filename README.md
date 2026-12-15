@@ -18,8 +18,9 @@ A **Sword Art Online–inspired** HUD, cascading menu, 3D multiplayer menu holog
 ### RPG & Multiplayer Systems *(Server / Host)*
 - **Independent SAO Level System**: Earn SAO EXP and gain bonus stats as you level up, with optional **Death Level Penalty**.
 - **Mob & Loot Level Scaling**: Dynamic mob level scaling and level-based loot bonuses.
-- **Party System (Up to 6 Players)**: Create parties, send/accept invites, kick members, transfer leadership, and toggle **Party Friendly-Fire Shield** and **Party XP Sharing** via `ESC → Party` or `/party` commands.
+- **Party System (Unlimited Players)**: Create parties with no member limit, send/accept invites, kick members, transfer leadership, and toggle **Party Friendly-Fire Shield** and **Party XP Sharing** via `ESC → Party` or `/party` commands.
 - **PK Cursor System**: Attacking or killing other players turns your cursor **Orange** or **Red** for 5 in-game days before clearing back to **Green**.
+- **SAO Sword Skill Weapon Flash**: Hold the customizable **Sword Skill Charge** keybind (default: Right-Click; rebindable in `Options → Controls → Key Binds → SAO UI` to avoid shield conflicts) for `0.5s` while empty-handed or holding a melee weapon (sword, axe, pickaxe, shovel, hoe, etc.; ranged weapons excluded) to ignite a random single-color luminous flash on your weapon and boost your next melee strike by `1.25x` (stacks with vanilla critical hits). Consumed immediately upon left-click attack or releasing the key.
 - **Boss Last Attack Bonus**: Announces the player who lands the finishing blow on a boss with a banner and bonus SAO EXP.
 
 ---
@@ -40,6 +41,7 @@ Open the in-game settings screen anytime via **`ESC` → `Settings` → `SAO UI 
 | **Party XP Sharing** | Share SAO EXP with nearby party members *(range configurable in `config/sao-ui.json`: 8–256 blocks, default 48; party leader controllable)*. |
 | **PK Orange/Red Cursor** | Toggle Orange/Red PK cursor status for PvP actions. |
 | **Boss Last Attack Bonus** | Toggle finishing-blow banner and bonus EXP rewards on bosses. |
+| **Sword Skill Charge Flash** | Toggle holding the customizable Sword Skill Charge key (default: right-click, `0.5s`) with melee weapons or bare hand for a random single-color flash and `1.25x` melee damage boost. |
 
 ### HUD & Visual Effects *(Client-side)*
 | Setting | Description |
@@ -60,7 +62,7 @@ Open the in-game settings screen anytime via **`ESC` → `Settings` → `SAO UI 
 
 ### Party Commands
 - `/party create` — Create a new party
-- `/party invite <player>` — Invite a player (max 6 members)
+- `/party invite <player>` — Invite a player (no member limit)
 - `/party accept` / `/party decline` — Respond to a pending invite
 - `/party kick <player>` — Kick a member *(leader only)*
 - `/party leader <player>` — Transfer leadership *(leader only)*
@@ -88,13 +90,14 @@ Open the in-game settings screen anytime via **`ESC` → `Settings` → `SAO UI 
 <summary>繁體中文介紹（點此展開）</summary>
 
 ### 模組簡介
-**SAO UI** 這是一款受《刀劍神域》啟發的原創 Minecraft 介面與 RPG 系統模組。支援單純作為客戶端 UI 使用（可連原版伺服器），若同時安裝於伺服器與客戶端，可使用鎖完整的組隊、等級、PK 游標、3D 世界全息選單與 Boss 尾刀獎勵系統。
+**SAO UI** 這是一款受《刀劍神域》啟發的原創 Minecraft 介面與 RPG 系統模組。支援單純作為客戶端 UI 使用（可連原版伺服器），若同時安裝於伺服器與客戶端，可使用完整的組隊、等級、PK 游標、3D 世界全息選單與 Boss 尾刀獎勵系統。
 
 ### 主要功能
 - **SAO 風格介面與特效**：斜切玩家血條、坐騎血條、怪物懸浮游標與血條、多段式 Boss 血條、多邊形碎裂死亡特效、Boss 擊殺 3D 慶祝特效。
 - **環形階層主選單（按 `ESC` 開啟）**：可檢視角色屬性與裝備數值、成就、組隊管理、模組內建設定，並可透過「系統（System）」隨時切回原版選單。
 - **3D 世界全息選單**：多人遊玩時，其他玩家在世界裡可以直接看到你打開的立體浮空選單，並支援自動以觀看者語系顯示文字。
-- **可選 RPG 與多人系統（需伺服器端同步安裝）**：獨立 SAO 等級系統、死亡懲罰、怪物等級與掉寶縮放、最多 6 人組隊（含友傷保護與經驗共享）、橘／紅名 PK 游標、Boss 尾刀獎勵（Last Attack Bonus）。
+- **可選 RPG 與多人系統（需伺服器端同步安裝）**：獨立 SAO 等級系統、死亡懲罰、怪物等級與掉寶縮放、無人數上限組隊（含友傷保護與經驗共享）、橘／紅名 PK 游標、Boss 尾刀獎勵（Last Attack Bonus）。
+- **劍技蓄力武器閃光**：空手或手持近戰武器（劍、斧頭、鎬、鏟、鋤等；不含弓、弩等遠程武器）長按「**劍技蓄力**」按鍵（預設滑鼠右鍵，可於原版按鍵設定自由改鍵以避免與副手舉盾衝突）`0.5` 秒，武器將發出隨機單色光芒，下一次近戰攻擊傷害乘以 `1.25` 倍（可與原版爆擊疊加）；按左鍵揮擊或放開按鍵即重置（不論有無擊中），並可於設定頁面開關。
 - **純 UI 模式（Pure UI Mode）**：一鍵關閉所有 RPG 數值與遊戲性改動，只保留介面與視覺特效。
 
 ### 設定方式

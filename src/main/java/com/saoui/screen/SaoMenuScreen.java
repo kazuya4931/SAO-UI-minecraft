@@ -91,6 +91,7 @@ public class SaoMenuScreen extends Screen {
     // 0:Level, 1:Health, 2:Defense, 3:Attack, 4:Main Hand, 5:Off Hand, 6:Boots, 7:Leggings, 8:Chestplate, 9:Helmet
     private static final int RING_NODES = 10;
     private static final int INVITE_VISIBLE_ROWS = 8;
+    private static final int MEMBERS_VISIBLE_ROWS = 8;
 
     private final List<Category> categories = new ArrayList<>();
     private long openMs;
@@ -113,6 +114,7 @@ public class SaoMenuScreen extends Screen {
     private int hoveredPartyIdx = -1;
     private PartyPanelMode partyPanelMode = PartyPanelMode.NONE;
     private int inviteScrollOffset = 0;
+    private int membersScrollOffset = 0;
     private int hoveredInviteIdx = -1;
     private int hoveredMemberIdx = -1;
     private int hoveredMemberBtn = -1; // 0 = transfer leader, 1 = kick
@@ -183,6 +185,7 @@ public class SaoMenuScreen extends Screen {
         hoveredPartyIdx = -1;
         partyPanelMode = PartyPanelMode.NONE;
         inviteScrollOffset = 0;
+        membersScrollOffset = 0;
         hoveredInviteIdx = -1;
         hoveredMemberIdx = -1;
         hoveredMemberBtn = -1;
@@ -423,8 +426,9 @@ public class SaoMenuScreen extends Screen {
     }
 
     private void applyServerConfigChange(boolean levelSys, boolean deathPenalty, boolean mobScaling,
-                                         boolean lootScaling, boolean pkCursor, boolean lastAttack) {
-        SaoLevelClient.applyServerConfigChange(client, levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack);
+                                         boolean lootScaling, boolean pkCursor, boolean lastAttack,
+                                         boolean swordSkill) {
+        SaoLevelClient.applyServerConfigChange(client, levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, swordSkill);
     }
 
     private void resetConfigToDefaults() {
@@ -448,7 +452,8 @@ public class SaoMenuScreen extends Screen {
                     fresh.enableMobScaling,
                     fresh.enableLootScaling,
                     fresh.enablePkCursor,
-                    fresh.enableLastAttackBonus
+                    fresh.enableLastAttackBonus,
+                    fresh.enableSwordSkill
             );
         }
         if (canEditPartySettings()) {
@@ -500,21 +505,22 @@ public class SaoMenuScreen extends Screen {
             boolean lootScaling = SaoLevelClient.isLootScalingEnabled();
             boolean pkCursor = SaoLevelClient.isPkCursorEnabled();
             boolean lastAttack = SaoLevelClient.isLastAttackBonusEnabled();
+            boolean swordSkill = SaoLevelClient.isSwordSkillEnabled();
             boolean partyFf = SaoPartyClient.isFriendlyFireProtection();
             boolean partyXp = SaoPartyClient.isXpShare();
 
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.level_system"), Icon.STAT_LV,
                     onOffText(levelSys), levelSys, canServer, adminLock, () ->
-                    applyServerConfigChange(!levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack)));
+                    applyServerConfigChange(!levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, swordSkill)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.death_penalty"), Icon.STAT_HP,
                     onOffText(deathPenalty), deathPenalty, canServer, adminLock, () ->
-                    applyServerConfigChange(levelSys, !deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack)));
+                    applyServerConfigChange(levelSys, !deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, swordSkill)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.mob_scaling"), Icon.STAT_ATK,
                     onOffText(mobScaling), mobScaling, canServer, adminLock, () ->
-                    applyServerConfigChange(levelSys, deathPenalty, !mobScaling, lootScaling, pkCursor, lastAttack)));
+                    applyServerConfigChange(levelSys, deathPenalty, !mobScaling, lootScaling, pkCursor, lastAttack, swordSkill)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.loot_scaling"), Icon.ITEMS,
                     onOffText(lootScaling), lootScaling, canServer, adminLock, () ->
-                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, !lootScaling, pkCursor, lastAttack)));
+                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, !lootScaling, pkCursor, lastAttack, swordSkill)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.party_friendly_fire"), Icon.STAT_DEF,
                     onOffText(partyFf), partyFf, canParty, leaderLock, () ->
                     SaoPartyClient.setFriendlyFireProtection(!partyFf)));
@@ -523,10 +529,13 @@ public class SaoMenuScreen extends Screen {
                     SaoPartyClient.setXpShare(!partyXp)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.pk_cursor"), Icon.PLAYER,
                     onOffText(pkCursor), pkCursor, canServer, adminLock, () ->
-                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, lootScaling, !pkCursor, lastAttack)));
+                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, lootScaling, !pkCursor, lastAttack, swordSkill)));
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.last_attack"), Icon.EQ_MAINHAND,
                     onOffText(lastAttack), lastAttack, canServer, adminLock, () ->
-                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, !lastAttack)));
+                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, !lastAttack, swordSkill)));
+            list.add(new ConfigRowItem(Text.translatable("saoui.settings.sword_skill"), Icon.STAT_ATK,
+                    onOffText(swordSkill), swordSkill, canServer, adminLock, () ->
+                    applyServerConfigChange(levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, !swordSkill)));
         } else if (group == ConfigGroup.VISUAL) {
             list.add(new ConfigRowItem(Text.translatable("saoui.settings.mob_bars"), Icon.STAT_HP,
                     onOffText(cfg.showMobBars), cfg.showMobBars, true, null, () -> {
@@ -664,7 +673,10 @@ public class SaoMenuScreen extends Screen {
                     Icon.PARTY,
                     () -> {
                         partyPanelMode = (partyPanelMode == PartyPanelMode.MEMBERS ? PartyPanelMode.NONE : PartyPanelMode.MEMBERS);
-                        if (partyPanelMode == PartyPanelMode.MEMBERS) sub3OpenMs = System.currentTimeMillis();
+                        if (partyPanelMode == PartyPanelMode.MEMBERS) {
+                            membersScrollOffset = 0;
+                            sub3OpenMs = System.currentTimeMillis();
+                        }
                     },
                     false, true, PartyPanelMode.MEMBERS
             ));
@@ -832,6 +844,8 @@ public class SaoMenuScreen extends Screen {
         int maxInviteScroll = Math.max(0, invitable.size() - INVITE_VISIBLE_ROWS);
         inviteScrollOffset = MathHelper.clamp(inviteScrollOffset, 0, maxInviteScroll);
         List<MemberInfo> partyMembers = partyPanelMode == PartyPanelMode.MEMBERS ? SaoPartyClient.getMembers() : List.of();
+        int maxMemberScroll = Math.max(0, partyMembers.size() - MEMBERS_VISIBLE_ROWS);
+        membersScrollOffset = MathHelper.clamp(membersScrollOffset, 0, maxMemberScroll);
         int inviteRowIdx = findPanelActionIndex(partyActions, PartyPanelMode.INVITE);
         int membersRowIdx = findPanelActionIndex(partyActions, PartyPanelMode.MEMBERS);
 
@@ -971,18 +985,23 @@ public class SaoMenuScreen extends Screen {
             int newMemBtn = -1;
             if (partyPanelMode == PartyPanelMode.MEMBERS && partyMenuOpen && activeCat == 2 && membersRowIdx >= 0) {
                 partyMembers = SaoPartyClient.getMembers();
+                maxMemberScroll = Math.max(0, partyMembers.size() - MEMBERS_VISIBLE_ROWS);
+                membersScrollOffset = MathHelper.clamp(membersScrollOffset, 0, maxMemberScroll);
+                int visCount = Math.min(MEMBERS_VISIBLE_ROWS, Math.max(1, partyMembers.size()));
                 float sx3 = sub3X();
-                float sy3 = sub3StartY(membersRowIdx, partyActions.size(), Math.max(1, partyMembers.size()));
+                float sy3 = sub3StartY(membersRowIdx, partyActions.size(), visCount);
+                float contentW = maxMemberScroll > 0 ? (MEMBERS_W - 6f) : MEMBERS_W;
                 boolean canManage = SaoPartyClient.isLeader();
                 UUID selfId = client.player.getUuid();
-                for (int m = 0; m < partyMembers.size(); m++) {
-                    MemberInfo mi = partyMembers.get(m);
+                for (int m = 0; m < Math.min(MEMBERS_VISIBLE_ROWS, partyMembers.size() - membersScrollOffset); m++) {
+                    int idx = membersScrollOffset + m;
+                    MemberInfo mi = partyMembers.get(idx);
                     float ry = sy3 + m * SUB_H;
-                    if (mouseX >= sx3 && mouseX <= sx3 + MEMBERS_W && mouseY >= ry && mouseY < ry + SUB_H) {
-                        newMemHover = m;
+                    if (mouseX >= sx3 && mouseX <= sx3 + contentW && mouseY >= ry && mouseY < ry + SUB_H) {
+                        newMemHover = idx;
                         if (canManage && !mi.uuid().equals(selfId)) {
-                            float kickX = sx3 + MEMBERS_W - 14f;
-                            float transX = sx3 + MEMBERS_W - 28f;
+                            float kickX = sx3 + contentW - 14f;
+                            float transX = sx3 + contentW - 28f;
                             float btnY = ry + 4f;
                             if (mouseX >= kickX && mouseX <= kickX + 11f && mouseY >= btnY && mouseY <= btnY + 14f) {
                                 newMemBtn = 1;
@@ -1726,14 +1745,18 @@ public class SaoMenuScreen extends Screen {
         }
     }
 
-    /** 4th-level Party Members panel showing every member's SAO level, leader badge, and leader Kick / Transfer controls. */
+    /** 4th-level scrollable Party Members panel showing every member's SAO level, leader badge, and leader Kick / Transfer controls. */
     private void drawMembersList(DrawContext ctx, List<MemberInfo> members, int membersRowIdx, int partyCount) {
         float a = panelAnim(sub3OpenMs);
         if (a <= 0.04f) return;
-        int rows = Math.max(1, members.size());
+        int total = members.size();
+        int visRows = Math.min(MEMBERS_VISIBLE_ROWS, Math.max(1, total));
+        int maxScroll = Math.max(0, total - MEMBERS_VISIBLE_ROWS);
+        membersScrollOffset = MathHelper.clamp(membersScrollOffset, 0, maxScroll);
+
         float sx = sub3X() - (1f - a) * 14f;
-        float sy = sub3StartY(membersRowIdx, partyCount, rows);
-        float totalH = rows * SUB_H;
+        float sy = sub3StartY(membersRowIdx, partyCount, visRows);
+        float totalH = visRows * SUB_H;
 
         SaoDraw.rect(ctx, sx + 2, sy + 2, MEMBERS_W, totalH, SaoDraw.withAlpha(0x28000000, a));
         float ptrY = MathHelper.clamp(sub2StartY(partyCount) + membersRowIdx * SUB_H + SUB_H / 2f, sy + 6, sy + totalH - 6);
@@ -1747,23 +1770,26 @@ public class SaoMenuScreen extends Screen {
 
         boolean isLeader = SaoPartyClient.isLeader();
         UUID selfId = client != null && client.player != null ? client.player.getUuid() : null;
+        float contentW = maxScroll > 0 ? (MEMBERS_W - 6f) : MEMBERS_W;
 
-        for (int i = 0; i < members.size(); i++) {
-            MemberInfo m = members.get(i);
+        for (int i = 0; i < visRows; i++) {
+            int idx = membersScrollOffset + i;
+            if (idx >= total) break;
+            MemberInfo m = members.get(idx);
             float ry = sy + i * SUB_H;
-            boolean hov = (i == hoveredMemberIdx);
+            boolean hov = (idx == hoveredMemberIdx);
             boolean memberIsLeader = SaoPartyClient.isLeaderUuid(m.uuid());
             boolean showActions = isLeader && selfId != null && !m.uuid().equals(selfId);
 
             if (hov) {
-                SaoDraw.quadC(ctx, sx, ry, sx, ry + SUB_H, sx + MEMBERS_W, ry + SUB_H, sx + MEMBERS_W, ry,
+                SaoDraw.quadC(ctx, sx, ry, sx, ry + SUB_H, sx + contentW, ry + SUB_H, sx + contentW, ry,
                         SaoDraw.withAlpha(GOLD_TOP, a), SaoDraw.withAlpha(GOLD_BOT, a),
                         SaoDraw.withAlpha(GOLD_BOT, a), SaoDraw.withAlpha(GOLD_TOP, a));
             } else {
                 SaoDraw.rect(ctx, sx, ry, MEMBERS_W, SUB_H, SaoDraw.withAlpha(PANEL_WHITE, a));
             }
             if (i > 0) {
-                SaoDraw.rect(ctx, sx, ry, MEMBERS_W, 1f, SaoDraw.withAlpha(DIVIDER, a));
+                SaoDraw.rect(ctx, sx, ry, contentW, 1f, SaoDraw.withAlpha(DIVIDER, a));
             }
 
             float by = ry + SUB_H / 2f;
@@ -1777,7 +1803,7 @@ public class SaoMenuScreen extends Screen {
             String lvStr = "LV " + m.level();
             float lvW = textRenderer.getWidth(lvStr) * 0.72f;
             float rightReserve = showActions ? 32f : 6f;
-            float lvX = sx + MEMBERS_W - rightReserve - lvW;
+            float lvX = sx + contentW - rightReserve - lvW;
             float nameMaxW = Math.max(24f, lvX - (sx + 18f) - 4f);
             String shownName = trimToWidth(m.name(), nameMaxW, 0.80f);
 
@@ -1787,8 +1813,8 @@ public class SaoMenuScreen extends Screen {
                     0.72f, SaoDraw.withAlpha(hov ? 0xFFFFFFFF : TEXT_MUTED, a), false);
 
             if (showActions) {
-                float transX = sx + MEMBERS_W - 28f;
-                float kickX = sx + MEMBERS_W - 14f;
+                float transX = sx + contentW - 28f;
+                float kickX = sx + contentW - 14f;
                 float btnY = ry + 4f;
                 boolean transHov = hov && hoveredMemberBtn == 0;
                 boolean kickHov = hov && hoveredMemberBtn == 1;
@@ -1802,6 +1828,21 @@ public class SaoMenuScreen extends Screen {
                         SaoDraw.withAlpha(kickHov ? 0xFFD83A30 : (hov ? 0x44FFFFFF : 0xFFE6E8EA), a));
                 SaoDraw.textCentered(ctx, Text.literal("\u2715"), kickX + 5.5f, btnY + 3.2f, 0.76f,
                         SaoDraw.withAlpha(kickHov ? 0xFFFFFFFF : (hov ? 0xFFFFFFFF : 0xFFD83A30), a), false);
+            }
+        }
+
+        if (maxScroll > 0) {
+            float barX = sx + MEMBERS_W - 5f;
+            SaoDraw.rect(ctx, barX, sy, 5f, totalH, SaoDraw.withAlpha(0xDCE4E6E8, a));
+            float trackH = totalH - 4f;
+            float thumbH = Math.max(14f, trackH * (visRows / (float) total));
+            float thumbY = sy + 2f + (trackH - thumbH) * (membersScrollOffset / (float) maxScroll);
+            SaoDraw.rect(ctx, barX + 1f, thumbY, 3f, thumbH, SaoDraw.withAlpha(GOLD_SOLID, a));
+            if (membersScrollOffset > 0) {
+                SaoDraw.textCentered(ctx, Text.literal("\u25B2"), sx + contentW / 2f, sy - 8.5f, 0.65f, SaoDraw.withAlpha(GOLD_SOLID, a), false);
+            }
+            if (membersScrollOffset < maxScroll) {
+                SaoDraw.textCentered(ctx, Text.literal("\u25BC"), sx + contentW / 2f, sy + totalH + 1.5f, 0.65f, SaoDraw.withAlpha(GOLD_SOLID, a), false);
             }
         }
     }
@@ -2307,17 +2348,21 @@ public class SaoMenuScreen extends Screen {
         // Level 4b: Party Members list direct hit-test (leader Transfer & Kick buttons)
         if (partyPanelMode == PartyPanelMode.MEMBERS && partyMenuOpen && activeCat == 2 && membersRowIdx >= 0) {
             List<MemberInfo> members = SaoPartyClient.getMembers();
+            int maxScroll = Math.max(0, members.size() - MEMBERS_VISIBLE_ROWS);
+            membersScrollOffset = MathHelper.clamp(membersScrollOffset, 0, maxScroll);
+            int visRows = Math.min(MEMBERS_VISIBLE_ROWS, Math.max(1, members.size()));
             float sx3 = sub3X();
-            float sy3 = sub3StartY(membersRowIdx, partyActions.size(), Math.max(1, members.size()));
+            float sy3 = sub3StartY(membersRowIdx, partyActions.size(), visRows);
+            float contentW = maxScroll > 0 ? (MEMBERS_W - 6f) : MEMBERS_W;
             boolean isLeader = SaoPartyClient.isLeader();
             UUID selfId = client != null && client.player != null ? client.player.getUuid() : null;
-            for (int m = 0; m < members.size(); m++) {
-                MemberInfo mi = members.get(m);
+            for (int m = 0; m < Math.min(MEMBERS_VISIBLE_ROWS, members.size() - membersScrollOffset); m++) {
+                MemberInfo mi = members.get(membersScrollOffset + m);
                 float ry = sy3 + m * SUB_H;
-                if (mouseX >= sx3 && mouseX <= sx3 + MEMBERS_W && mouseY >= ry && mouseY < ry + SUB_H) {
+                if (mouseX >= sx3 && mouseX <= sx3 + contentW && mouseY >= ry && mouseY < ry + SUB_H) {
                     if (isLeader && selfId != null && !mi.uuid().equals(selfId)) {
-                        float transX = sx3 + MEMBERS_W - 28f;
-                        float kickX = sx3 + MEMBERS_W - 14f;
+                        float transX = sx3 + contentW - 28f;
+                        float kickX = sx3 + contentW - 14f;
                         float btnY = ry + 4f;
                         if (mouseX >= kickX && mouseX <= kickX + 11f && mouseY >= btnY && mouseY <= btnY + 14f) {
                             pendingActionTarget = mi.name();
@@ -2375,7 +2420,8 @@ public class SaoMenuScreen extends Screen {
                                         rpgEnabled,
                                         rpgEnabled,
                                         SaoLevelClient.isPkCursorEnabled(),
-                                        SaoLevelClient.isLastAttackBonusEnabled()
+                                        SaoLevelClient.isLastAttackBonusEnabled(),
+                                        SaoLevelClient.isSwordSkillEnabled()
                                 );
                                 play(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 2.0f);
                             }
@@ -2468,6 +2514,14 @@ public class SaoMenuScreen extends Screen {
                 int maxScroll = Math.max(0, players.size() - INVITE_VISIBLE_ROWS);
                 if (maxScroll > 0) {
                     inviteScrollOffset = MathHelper.clamp(inviteScrollOffset - (int) Math.signum(verticalAmount), 0, maxScroll);
+                    return true;
+                }
+            }
+            if (partyPanelMode == PartyPanelMode.MEMBERS && partyMenuOpen && activeCat == 2) {
+                List<MemberInfo> members = SaoPartyClient.getMembers();
+                int maxScroll = Math.max(0, members.size() - MEMBERS_VISIBLE_ROWS);
+                if (maxScroll > 0) {
+                    membersScrollOffset = MathHelper.clamp(membersScrollOffset - (int) Math.signum(verticalAmount), 0, maxScroll);
                     return true;
                 }
             }
@@ -2573,10 +2627,13 @@ public class SaoMenuScreen extends Screen {
                     subDepth = 3;
                     l4ParentRow = Math.max(0, membersIdx);
                     List<MemberInfo> members = SaoPartyClient.getMembers();
-                    int vis = Math.min(INVITE_VISIBLE_ROWS, members.size());
+                    int maxS = Math.max(0, members.size() - MEMBERS_VISIBLE_ROWS);
+                    int off = MathHelper.clamp(membersScrollOffset, 0, maxS);
+                    int vis = Math.min(MEMBERS_VISIBLE_ROWS, members.size() - off);
                     for (int m = 0; m < vis; m++) {
-                        MemberInfo mi = members.get(m);
-                        int flags = (m == hoveredMemberIdx) ? RowEntry.FLAG_HIGHLIGHT : 0;
+                        int idx = off + m;
+                        MemberInfo mi = members.get(idx);
+                        int flags = (idx == hoveredMemberIdx) ? RowEntry.FLAG_HIGHLIGHT : 0;
                         String roleVal = "LV " + mi.level();
                         l4Items.add(new RowEntry(mi.name(), roleVal, MenuStatePayloads.ICON_PLAYER, flags));
                     }

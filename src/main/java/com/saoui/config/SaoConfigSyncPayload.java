@@ -14,7 +14,8 @@ public record SaoConfigSyncPayload(
         boolean enableLastAttackBonus,
         boolean defaultPartyFriendlyFireProtection,
         boolean defaultPartyXpShare,
-        boolean canEditServerConfig
+        boolean canEditServerConfig,
+        boolean enableSwordSkill
 ) {
     public static final Identifier ID = new Identifier("saoui", "config_sync");
 
@@ -29,6 +30,7 @@ public record SaoConfigSyncPayload(
         buf.writeBoolean(defaultPartyFriendlyFireProtection);
         buf.writeBoolean(defaultPartyXpShare);
         buf.writeBoolean(canEditServerConfig);
+        buf.writeBoolean(enableSwordSkill);
         return buf;
     }
 
@@ -42,9 +44,10 @@ public record SaoConfigSyncPayload(
         boolean defFf = buf.isReadable() ? buf.readBoolean() : true;
         boolean defXp = buf.isReadable() ? buf.readBoolean() : true;
         boolean canEdit = buf.isReadable() && buf.readBoolean();
+        boolean swordSkill = !buf.isReadable() || buf.readBoolean();
         return new SaoConfigSyncPayload(
                 levelSys, deathPenalty, mobScaling, lootScaling,
-                pkCursor, lastAttack, defFf, defXp, canEdit
+                pkCursor, lastAttack, defFf, defXp, canEdit, swordSkill
         );
     }
 }

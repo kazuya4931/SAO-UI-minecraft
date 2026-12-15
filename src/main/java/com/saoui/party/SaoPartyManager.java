@@ -33,7 +33,6 @@ import java.util.UUID;
 public final class SaoPartyManager {
     private SaoPartyManager() {}
 
-    public static final int MAX_PARTY_SIZE = 6;
     private static final long INVITE_TIMEOUT_MS = 60_000L;
 
     private static final class Party {
@@ -252,10 +251,6 @@ public final class SaoPartyManager {
             inviter.sendMessage(Text.translatable("saoui.party.msg.not_leader"), false);
             return;
         }
-        if (party.members.size() >= MAX_PARTY_SIZE) {
-            inviter.sendMessage(Text.translatable("saoui.party.msg.full"), false);
-            return;
-        }
         if (PLAYER_PARTY.containsKey(target.getUuid())) {
             inviter.sendMessage(Text.translatable("saoui.party.msg.target_in_party", target.getName().getString()), false);
             return;
@@ -298,10 +293,6 @@ public final class SaoPartyManager {
         Party party = findPartyById(inv.partyId);
         if (party == null) {
             target.sendMessage(Text.translatable("saoui.party.msg.expired"), false);
-            return;
-        }
-        if (party.members.size() >= MAX_PARTY_SIZE) {
-            target.sendMessage(Text.translatable("saoui.party.msg.full"), false);
             return;
         }
 

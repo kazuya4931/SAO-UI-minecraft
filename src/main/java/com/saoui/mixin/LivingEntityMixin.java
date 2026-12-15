@@ -1,5 +1,6 @@
 package com.saoui.mixin;
 
+import com.saoui.combat.SaoSwordSkill;
 import com.saoui.config.SaoConfig;
 import com.saoui.level.MobScaling;
 import com.saoui.level.SaoCursorLogic;
@@ -13,6 +14,7 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -77,6 +79,14 @@ public abstract class LivingEntityMixin implements SaoMobLevelHolder {
         if (!(self.getWorld() instanceof ServerWorld world)) return amount;
 
         boolean isDirect = source.getSource() == source.getAttacker();
+
+        // SAO Sword Skill charged melee attack (x1.25 damage, stacks with vanilla critical hit)
+        if (isDirect
+                && source.isOf(DamageTypes.PLAYER_ATTACK)
+                && source.getAttacker() instanceof ServerPlayerEntity player) {
+            float mult = SaoSwordSkill.consumeMeleeMultiplier(player, self);
+            return mult != 1.0f ? (amount * mult) : amount;
+        }
 
         // Player ranged weapon bonus (bow, crossbow, fireworks, thrown trident, etc.)
         if (!isDirect

@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="saoui"
+version="${version}"
+displayName="SAO UI"
+logoFile="assets/saoui/icon.png"
+authors="SAO UI"
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Sword Art Online style HUD: slanted player HP bar, mob cursors & HP bars, multi-segment boss bars, polygon shatter death effect, 3D multiplayer menu hologram, and optional RPG/party systems.
+'''
+
+[[dependencies.saoui]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.saoui]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"

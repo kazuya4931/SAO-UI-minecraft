@@ -1,5 +1,7 @@
 package com.saoui;
 
+import com.saoui.combat.SaoSwordSkillClient;
+import com.saoui.combat.SwordSkillPayloads;
 import com.saoui.config.SaoConfigSyncPayload;
 import com.saoui.fx.BossCelebration;
 import com.saoui.fx.BossCelebrationPayload;
@@ -40,6 +42,8 @@ public class SaoUiClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SaoSwordSkillClient.registerKeyBinding();
+
         ClientPlayNetworking.registerGlobalReceiver(SaoConfigSyncPayload.ID, (client, handler, buf, responseSender) -> {
             SaoConfigSyncPayload payload = SaoConfigSyncPayload.fromBuf(buf);
             client.execute(() -> SaoLevelClient.updateConfig(payload));
@@ -74,6 +78,10 @@ public class SaoUiClient implements ClientModInitializer {
             MenuStatePayloads.MenuStateS2CPayload payload = MenuStatePayloads.MenuStateS2CPayload.fromBuf(buf);
             client.execute(() -> SaoMenuHologramClient.applyServerUpdate(payload.states()));
         });
+        ClientPlayNetworking.registerGlobalReceiver(SwordSkillPayloads.SwordSkillS2CPayload.ID, (client, handler, buf, responseSender) -> {
+            SwordSkillPayloads.SwordSkillS2CPayload payload = SwordSkillPayloads.SwordSkillS2CPayload.fromBuf(buf);
+            client.execute(() -> SaoSwordSkillClient.applyServerUpdate(payload.states()));
+        });
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             SaoLevelClient.reset();
@@ -82,6 +90,7 @@ public class SaoUiClient implements ClientModInitializer {
             ShatterEffect.reset();
             BossCelebration.reset();
             SaoMenuHologramClient.reset();
+            SaoSwordSkillClient.reset();
         });
 
         // Face-to-face party invite: right-clicking another player within reach opens the SAO Invite popup
@@ -136,12 +145,14 @@ public class SaoUiClient implements ClientModInitializer {
             ShatterEffect.tick(client);
             BossCelebration.tick(client);
             SaoMenuHologramClient.tick(client);
+            SaoSwordSkillClient.tick(client);
             if (client.world != null && client.world.getTime() % 100 == 0) HealthTracker.cleanup();
         });
 
         HudRenderCallback.EVENT.register((ctx, tickDelta) -> {
             if (MinecraftClient.getInstance().options.hudHidden) return;
             PlayerHud.render(ctx, tickDelta);
+            SaoSwordSkillClient.renderChargeHud(ctx);
             SaoBanner.render(ctx);
         });
     }

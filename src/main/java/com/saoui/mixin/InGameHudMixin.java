@@ -1,7 +1,6 @@
 package com.saoui.mixin;
 
 import com.saoui.fx.BossCelebration;
-import com.saoui.fx.ShatterEffect;
 import com.saoui.hud.MobBars;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -18,7 +17,6 @@ public abstract class InGameHudMixin {
             target = "Lnet/minecraft/client/gui/hud/InGameHud;renderCrosshair(Lnet/minecraft/client/gui/DrawContext;)V"))
     private void saoui$renderWorldOverlay(DrawContext context, float tickDelta, CallbackInfo ci) {
         if (MinecraftClient.getInstance().options.hudHidden) return;
-        ShatterEffect.render(context, tickDelta);
         MobBars.render(context, tickDelta);
         BossCelebration.render(context);
     }

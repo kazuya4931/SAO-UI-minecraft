@@ -25,6 +25,7 @@ public final class SaoLevelClient {
     private static boolean serverLootScaling = true;
     private static boolean serverPkCursor = true;
     private static boolean serverLastAttackBonus = true;
+    private static boolean serverSwordSkill = true;
     private static boolean serverDefaultPartyFriendlyFire = true;
     private static boolean serverDefaultPartyXpShare = true;
     private static boolean serverCanEditConfig = false;
@@ -49,6 +50,7 @@ public final class SaoLevelClient {
         serverLootScaling = payload.enableLootScaling();
         serverPkCursor = payload.enablePkCursor();
         serverLastAttackBonus = payload.enableLastAttackBonus();
+        serverSwordSkill = payload.enableSwordSkill();
         serverDefaultPartyFriendlyFire = payload.defaultPartyFriendlyFireProtection();
         serverDefaultPartyXpShare = payload.defaultPartyXpShare();
         serverCanEditConfig = payload.canEditServerConfig();
@@ -64,6 +66,7 @@ public final class SaoLevelClient {
             serverLootScaling = cfg.enableLootScaling;
             serverPkCursor = cfg.enablePkCursor;
             serverLastAttackBonus = cfg.enableLastAttackBonus;
+            serverSwordSkill = cfg.enableSwordSkill;
             serverDefaultPartyFriendlyFire = cfg.partyFriendlyFireProtection;
             serverDefaultPartyXpShare = cfg.partyXpShare;
         }
@@ -82,6 +85,7 @@ public final class SaoLevelClient {
         serverLootScaling = cfg.enableLootScaling;
         serverPkCursor = cfg.enablePkCursor;
         serverLastAttackBonus = cfg.enableLastAttackBonus;
+        serverSwordSkill = cfg.enableSwordSkill;
         serverDefaultPartyFriendlyFire = cfg.partyFriendlyFireProtection;
         serverDefaultPartyXpShare = cfg.partyXpShare;
         SaoBanner.clear();
@@ -104,7 +108,8 @@ public final class SaoLevelClient {
                                                boolean mobScaling,
                                                boolean lootScaling,
                                                boolean pkCursor,
-                                               boolean lastAttack) {
+                                               boolean lastAttack,
+                                               boolean swordSkill) {
         if (!canEditServerConfig(client)) return;
 
         configSynced = true;
@@ -114,6 +119,7 @@ public final class SaoLevelClient {
         serverLootScaling = lootScaling;
         serverPkCursor = pkCursor;
         serverLastAttackBonus = lastAttack;
+        serverSwordSkill = swordSkill;
 
         if (client.isIntegratedServerRunning() && client.getServer() != null) {
             SaoConfig cfg = SaoConfig.get();
@@ -123,6 +129,7 @@ public final class SaoLevelClient {
             cfg.enableLootScaling = lootScaling;
             cfg.enablePkCursor = pkCursor;
             cfg.enableLastAttackBonus = lastAttack;
+            cfg.enableSwordSkill = swordSkill;
             SaoConfig.save();
             MinecraftServer server = client.getServer();
             server.execute(() -> SaoLevelLogic.applyConfigToServer(server));
@@ -131,7 +138,7 @@ public final class SaoLevelClient {
 
         if (ClientPlayNetworking.canSend(SaoConfigUpdatePayload.ID)) {
             ClientPlayNetworking.send(SaoConfigUpdatePayload.ID, new SaoConfigUpdatePayload(
-                    levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack
+                    levelSys, deathPenalty, mobScaling, lootScaling, pkCursor, lastAttack, swordSkill
             ).toBuf());
         }
     }
@@ -166,6 +173,10 @@ public final class SaoLevelClient {
 
     public static boolean isLastAttackBonusEnabled() {
         return configSynced ? serverLastAttackBonus : SaoConfig.get().enableLastAttackBonus;
+    }
+
+    public static boolean isSwordSkillEnabled() {
+        return configSynced ? serverSwordSkill : SaoConfig.get().enableSwordSkill;
     }
 
     public static boolean isDefaultPartyFriendlyFireProtection() {
